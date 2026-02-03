@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  campaigns     Campaign[]
+}
+
+model Campaign {
+  id              String    @id @default(cuid())
+  name            String
+  slug            String    @unique
+  headline        String
+  description     String?
+  logoUrl         String?
+  bgColor         String    @default("#6366f1")
+  textColor       String    @default("#ffffff")
+  buttonColor     String    @default("#4f46e5")
+  buttonText      String    @default("Join Waitlist")
+  successMessage  String    @default("You're on the list!")
+  referralEnabled Boolean   @default(true)
+  referralReward  String?   @default("Move up the waitlist!")
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscribers     Subscriber[]
+}
+
+model Subscriber {
+  id            String    @id @default(cuid())
+  email         String
+  referralCode  String    @unique
+  referredBy    String?
+  referralCount Int       @default(0)
+  position      Int
+  createdAt     DateTime  @default(now())
+  campaignId    String
+  campaign      Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([email, campaignId])
+}
